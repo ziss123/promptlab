@@ -45,3 +45,5 @@ If the three `AI_*` variables are not all set, or the provider fails, the app us
 - Hosting on Vercel with AI scoring: import the repository in Vercel, set `AI_BASE_URL`, `AI_API_KEY`, `AI_MODEL` and `VITE_PROMPTLAB_RECEIPTS_ADDRESS` in the project environment, then deploy. `api/evaluate.mjs` is the serverless function, bundled from `server/vercel-handler.ts`. Run `bun run build:api` after changing anything in `server/` and commit the result. The function limits requests per connection per instance only, so set a spending limit or alert at your AI provider.
 - When the app is hosted as static files there is no API server, so the browser falls back to the built-in rule-based scorer and labels results "Scored by built-in rules". AI scoring needs the API server (the Vite dev server or your own Node host).
 - The API runs inside the Vite dev server. To host it elsewhere, run it behind a Node server that mounts the same handlers.
+
+
