@@ -119,58 +119,154 @@ const SECTION = /^\s*(build|network|key flows|include|constraints|deliver)\s*:/g
 /** Filler the scorer itself used to insert. It must never count as real content. */
 const PLACEHOLDER = /a clearly named audience|the tool or platform it should target|the specific parts, steps, or sections you want included/gi
 
+/** Boilerplate sentences the scorer appends. They earn no credit when the prompt is evaluated again. */
+const BOILERPLATE =
+  /present the result in clear, labelled sections\.?|it is done when every listed part works end to end\.?|do not add features beyond those described\.?|sajikan hasil dalam bagian yang jelas dan berlabel\.?|dianggap selesai jika setiap bagian yang disebut berfungsi dari awal sampai akhir\.?|jangan menambah fitur di luar yang dijelaskan\.?/gi
+
+/** Square-bracket placeholders such as [feature] that the author never filled in. */
+const BRACKETS = /\[[^\]\n]{2,}\]/g
+
+const ID_WORDS = /\b(yang|untuk|dengan|dan|di|ke|dari|buat|bikin|aplikasi|saya|agar|supaya|tolong|bisa|harus|jangan|adalah|ini|itu)\b/gi
+type Lang = 'en' | 'id'
+const detectLang = (text: string): Lang => (count(text, ID_WORDS) >= 2 || /^\s*(buat|bikin|tolong)\b/i.test(text) ? 'id' : 'en')
+
+type Key =
+  | 'audience'
+  | 'purpose'
+  | 'platform'
+  | 'features'
+  | 'format'
+  | 'criteria'
+  | 'limits'
+  | 'onchain'
+  | 'placeholders'
+
+const LABELS: Record<Lang, Record<Key, string>> = {
+  en: {
+    audience: 'Target audience',
+    purpose: 'Purpose or goal',
+    platform: 'Platform or technology',
+    features: 'Specific features or details',
+    format: 'Output format',
+    criteria: 'Success criteria',
+    limits: 'Constraints (what to avoid)',
+    onchain: 'Onchain flow (USDC and wallet steps)',
+    placeholders: 'Unfilled placeholders in square brackets',
+  },
+  id: {
+    audience: 'Target pengguna',
+    purpose: 'Tujuan',
+    platform: 'Platform atau teknologi',
+    features: 'Fitur atau detail yang spesifik',
+    format: 'Format hasil',
+    criteria: 'Kriteria selesai',
+    limits: 'Batasan (yang harus dihindari)',
+    onchain: 'Alur onchain (langkah USDC dan wallet)',
+    placeholders: 'Placeholder dalam tanda kurung siku yang belum diisi',
+  },
+}
+
+const TIPS: Record<Lang, Record<Key, string>> = {
+  en: {
+    audience: 'Say who this is for, such as beginners or casual players.',
+    purpose: 'Explain why you need it with a phrase like "so that users can...".',
+    platform: 'Name the platform or tools it should use.',
+    features: 'List the concrete features you want, separated by commas.',
+    format: 'Describe the shape of the answer, such as steps, a table, or code.',
+    criteria: 'Add a "done when..." line so the result can be checked.',
+    limits: 'State what to avoid, for example "do not add extra features".',
+    onchain: 'Describe what happens with the wallet and USDC, step by step.',
+    placeholders: 'Replace every [bracketed] item with a real choice before you evaluate.',
+  },
+  id: {
+    audience: 'Sebutkan untuk siapa ini dibuat, misalnya pemula atau pemain santai.',
+    purpose: 'Jelaskan alasannya dengan kalimat seperti "agar pengguna bisa...".',
+    platform: 'Sebutkan platform atau alat yang harus dipakai.',
+    features: 'Daftarkan fitur konkret yang Anda mau, dipisah dengan koma.',
+    format: 'Jelaskan bentuk jawaban, misalnya langkah, tabel, atau kode.',
+    criteria: 'Tambahkan kalimat "selesai jika..." agar hasilnya bisa diperiksa.',
+    limits: 'Tulis yang harus dihindari, misalnya "jangan tambah fitur lain".',
+    onchain: 'Jelaskan langkah wallet dan USDC secara berurutan.',
+    placeholders: 'Ganti setiap isian [dalam kurung siku] dengan pilihan nyata sebelum dievaluasi.',
+  },
+}
+
+const NOTES: Record<Lang, Record<Dimension, [string, string, string]>> = {
+  en: {
+    clarity: ['The goal is easy to understand.', 'The goal is stated, but the wording is short or crowded.', 'Start with a clear action word such as "Build" or "Write".'],
+    specificity: ['Concrete details give the AI enough to work with.', 'Few concrete details. Name features, quantities, or examples.', 'Few concrete details. Name features, quantities, or examples.'],
+    context: ['Audience, purpose, and platform are covered.', 'Little background. Add the audience, purpose, and platform.', 'Little background. Add the audience, purpose, and platform.'],
+    utility: ['Output expectations and limits are defined.', 'Define the expected output and what counts as done.', 'Define the expected output and what counts as done.'],
+  },
+  id: {
+    clarity: ['Tujuannya mudah dipahami.', 'Tujuan sudah disebut, tapi kalimatnya terlalu singkat atau padat.', 'Mulai dengan kata kerja yang jelas seperti "Buat" atau "Tulis".'],
+    specificity: ['Detail konkret cukup bagi AI untuk bekerja.', 'Detail konkret masih sedikit. Sebutkan fitur, jumlah, atau contoh.', 'Detail konkret masih sedikit. Sebutkan fitur, jumlah, atau contoh.'],
+    context: ['Target pengguna, tujuan, dan platform sudah ada.', 'Latar belakang masih sedikit. Tambahkan pengguna, tujuan, dan platform.', 'Latar belakang masih sedikit. Tambahkan pengguna, tujuan, dan platform.'],
+    utility: ['Hasil yang diharapkan dan batasannya jelas.', 'Tentukan hasil yang diharapkan dan kapan dianggap selesai.', 'Tentukan hasil yang diharapkan dan kapan dianggap selesai.'],
+  },
+}
+
+const SENTENCES = {
+  en: {
+    format: 'Present the result in clear, labelled sections.',
+    criteria: 'It is done when every listed part works end to end.',
+    limits: 'Do not add features beyond those described.',
+  },
+  id: {
+    format: 'Sajikan hasil dalam bagian yang jelas dan berlabel.',
+    criteria: 'Dianggap selesai jika setiap bagian yang disebut berfungsi dari awal sampai akhir.',
+    limits: 'Jangan menambah fitur di luar yang dijelaskan.',
+  },
+} as const
+
 export function evaluateWithRules(prompt: string, mode: EvalMode): RawEvaluation {
-  const text = prompt.trim().replace(PLACEHOLDER, '')
+  const text = prompt.trim().replace(PLACEHOLDER, '').replace(BOILERPLATE, '').replace(/[ \t]{2,}/g, ' ').trim()
+  const placeholders = count(text, BRACKETS)
+  // Bracketed placeholders carry no information, so they are ignored when scoring.
+  const scored = text.replace(BRACKETS, ' ')
+  const lang = detectLang(scored)
   const alreadyBrief = mode === 'arc-build' && count(text, SECTION) >= 4
-  const words = text.split(/\s+/).filter(Boolean).length
-  const domain = pickDomain(text)
+  const words = scored.split(/\s+/).filter(Boolean).length
+  const domain = pickDomain(scored)
 
-  const hasVerb = VERB.test(text)
-  const hasAudience = AUDIENCE.test(text)
-  const hasPurpose = PURPOSE.test(text)
-  const hasPlatform = PLATFORM.test(text)
-  const hasFormat = FORMAT.test(text)
-  const hasCriteria = CRITERIA.test(text)
-  const hasLimits = LIMITS.test(text)
-  const hasOnchain = ONCHAIN.test(text)
-  const listItems = count(text, /,|;|\band\b|\n-|\n\d\./g)
-  const numbers = count(text, /\b\d+\b/g)
+  const hasVerb = VERB.test(scored) || lang === 'id'
+  const hasAudience = AUDIENCE.test(scored)
+  const hasPurpose = PURPOSE.test(scored)
+  const hasPlatform = PLATFORM.test(scored)
+  const hasFormat = FORMAT.test(scored)
+  const hasCriteria = CRITERIA.test(scored)
+  const hasLimits = LIMITS.test(scored)
+  const hasOnchain = ONCHAIN.test(scored)
+  const listItems = count(scored, /,|;|\band\b|\bdan\b|\n-|\n\d\./g)
+  const numbers = count(scored, /\b\d+\b/g)
 
-  const clarity = clamp(25 + (hasVerb ? 25 : 0) + (words >= 6 && words <= 150 ? 20 : 0) + (words >= 4 ? 10 : 0) + (count(text, /\band\b/gi) <= 3 ? 10 : 0) + (/[.!?]$/.test(text) ? 5 : 0) - (words < 4 ? 15 : 0))
-  const specificity = clamp(10 + Math.min(40, words * 1.6) + Math.min(20, listItems * 5) + Math.min(15, numbers * 7) + (hasCriteria ? 5 : 0))
+  let clarity = clamp(25 + (hasVerb ? 25 : 0) + (words >= 6 && words <= 150 ? 20 : 0) + (words >= 4 ? 10 : 0) + (count(scored, /\b(and|dan)\b/gi) <= 3 ? 10 : 0) + (/[.!?]$/.test(scored) ? 5 : 0) - (words < 4 ? 15 : 0))
+  let specificity = clamp(10 + Math.min(40, words * 1.6) + Math.min(20, listItems * 5) + Math.min(15, numbers * 7) + (hasCriteria ? 5 : 0))
   const context = clamp(15 + (hasAudience ? 28 : 0) + (hasPurpose ? 25 : 0) + (hasPlatform ? 22 : 0) + (words > 25 ? 10 : 0))
   const utility = clamp(20 + (hasFormat ? 20 : 0) + (hasCriteria ? 22 : 0) + (hasLimits ? 18 : 0) + (mode === 'arc-build' ? (hasOnchain ? 20 : -10) : 10))
-
-  const missing: string[] = []
-  if (!hasAudience) missing.push('Target audience')
-  if (!hasPurpose) missing.push('Purpose or goal')
-  if (!hasPlatform) missing.push('Platform or technology')
-  if (listItems < 2) missing.push('Specific features or details')
-  if (!hasFormat) missing.push('Output format')
-  if (!hasCriteria) missing.push('Success criteria')
-  if (!hasLimits) missing.push('Constraints (what to avoid)')
-  if (mode === 'arc-build' && !hasOnchain) missing.push('Onchain flow (USDC and wallet steps)')
-
-  const tipFor: Record<string, string> = {
-    'Target audience': 'Say who this is for, such as beginners or casual players.',
-    'Purpose or goal': 'Explain why you need it with a phrase like "so that users can...".',
-    'Platform or technology': 'Name the platform or tools it should use.',
-    'Specific features or details': 'List the concrete features you want, separated by commas.',
-    'Output format': 'Describe the shape of the answer, such as steps, a table, or code.',
-    'Success criteria': 'Add a "done when..." line so the result can be checked.',
-    'Constraints (what to avoid)': 'State what to avoid, for example "do not add extra features".',
-    'Onchain flow (USDC and wallet steps)': 'Describe what happens with the wallet and USDC, step by step.',
+  if (placeholders > 0) {
+    clarity = Math.min(clarity, 40)
+    specificity = Math.min(specificity, 40)
   }
 
-  const notes: Record<Dimension, string> = {
-    clarity: clarity >= 70 ? 'The goal is easy to understand.' : hasVerb ? 'The goal is stated, but the wording is short or crowded.' : 'Start with a clear action word such as "Build" or "Write".',
-    specificity: specificity >= 70 ? 'Concrete details give the AI enough to work with.' : 'Few concrete details. Name features, quantities, or examples.',
-    context: context >= 70 ? 'Audience, purpose, and platform are covered.' : 'Little background. Add the audience, purpose, and platform.',
-    utility: utility >= 70 ? 'Output expectations and limits are defined.' : 'Define the expected output and what counts as done.',
+  const gaps: Key[] = []
+  if (placeholders > 0) gaps.push('placeholders')
+  if (!hasAudience) gaps.push('audience')
+  if (!hasPurpose) gaps.push('purpose')
+  if (!hasPlatform) gaps.push('platform')
+  if (listItems < 2) gaps.push('features')
+  if (!hasFormat) gaps.push('format')
+  if (!hasCriteria) gaps.push('criteria')
+  if (!hasLimits) gaps.push('limits')
+  if (mode === 'arc-build' && !hasOnchain) gaps.push('onchain')
+
+  const level = (score: number, base: Dimension, extra = false): string => {
+    const set = NOTES[lang][base]
+    return score >= 70 ? set[0] : extra ? set[1] : set[2]
   }
 
   const idea = stripEnd(text)
-  const known = domain !== FALLBACK
+  const known = domain !== FALLBACK && lang === 'en'
   const parts: string[] = []
   let improved: string
 
@@ -178,7 +274,7 @@ export function evaluateWithRules(prompt: string, mode: EvalMode): RawEvaluation
     // Already a structured brief: keep it as is instead of wrapping it again.
     improved = text.replace(/^(\s*build\s*:\s*)+/i, 'Build: ')
   } else if (mode === 'arc-build') {
-    const subject = idea.replace(/^(\s*build\s*:\s*)+/i, '').replace(/^(build|create|make|develop|write)\s+(me\s+)?/i, '')
+    const subject = idea.replace(/^(\s*build\s*:\s*)+/i, '').replace(/^(build|create|make|develop|write|buat|bikin)\s+(me\s+)?/i, '')
     parts.push(`Build: ${subject.charAt(0).toUpperCase()}${subject.slice(1)}.`)
     parts.push('Network: Arc Testnet only. USDC (6 decimals) is the payment token.')
     parts.push(`Key flows: ${domain.flows}.`)
@@ -190,24 +286,24 @@ export function evaluateWithRules(prompt: string, mode: EvalMode): RawEvaluation
     let sentence = idea
     if (listItems < 2 && known) sentence += `, featuring ${domain.features}`
     parts.push(`${sentence}.`)
-    // Only add concrete guesses. Never insert filler text the user would have to replace.
+    // Only add concrete guesses in English. Never insert filler text the user would have to replace.
     if (!hasAudience && known) parts.push(`Target audience: ${domain.audience}.`)
     if (!hasPlatform && known) parts.push(`Platform: ${domain.platform}.`)
-    if (!hasFormat) parts.push('Present the result in clear, labelled sections.')
-    if (!hasCriteria) parts.push('It is done when every listed part works end to end.')
-    if (!hasLimits) parts.push('Do not add features beyond those described.')
+    if (!hasFormat) parts.push(SENTENCES[lang].format)
+    if (!hasCriteria) parts.push(SENTENCES[lang].criteria)
+    if (!hasLimits) parts.push(SENTENCES[lang].limits)
     improved = parts.join(' ')
   }
 
   return {
     dimensions: {
-      clarity: { score: clarity, note: notes.clarity },
-      specificity: { score: specificity, note: notes.specificity },
-      context: { score: context, note: notes.context },
-      utility: { score: utility, note: notes.utility },
+      clarity: { score: clarity, note: placeholders > 0 ? LABELS[lang].placeholders : level(clarity, 'clarity', hasVerb) },
+      specificity: { score: specificity, note: level(specificity, 'specificity') },
+      context: { score: context, note: level(context, 'context') },
+      utility: { score: utility, note: level(utility, 'utility') },
     },
-    tips: missing.slice(0, 3).map((m) => tipFor[m]),
-    missing,
+    tips: gaps.slice(0, 3).map((k) => TIPS[lang][k]),
+    missing: gaps.map((k) => LABELS[lang][k]),
     improved,
   }
 }

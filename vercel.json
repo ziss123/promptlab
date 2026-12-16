@@ -1,4 +1,8 @@
 {
+  "framework": "vite",
+  "installCommand": "bun install || npm install",
+  "buildCommand": "npm run build",
+  "outputDirectory": "dist",
   "functions": {
     "api/evaluate.mjs": { "maxDuration": 30 }
   }

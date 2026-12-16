@@ -41,11 +41,20 @@ When the receipt contract is configured and a wallet is connected, the finished 
 
 ## Static hosting
 
-`src/lib/api.ts` falls back to `server/rules.ts` in the browser when `/api/evaluate` answers 404 or 405 (static host). That deploy has no AI. Known weaknesses of the rule-based scorer: it can be gamed with keywords and can insert placeholder text into improved prompts.
+`src/lib/api.ts` falls back to `server/rules.ts` in the browser when `/api/evaluate` answers 404 or 405 (static host). That deploy has no AI. 
+
+The rule-based scorer is only a fallback: it checks keywords, ignores its own boilerplate and unfilled `[placeholders]`, answers in Indonesian when the prompt is Indonesian, and never wraps an existing Arc brief again. Its scores are still rough.
+
+## Scoring guide and tests
+
+- `server/prompts/arcGuide.ts` holds the instructions given to the AI (rubric, calibration examples, hard rules, Arc rules, brief format). `docs/promptlab-skill/SKILL.md` is the same method for coding agents. Keep them in sync.
+- `bun run test` (`scripts/test-engine.ts`) runs the engines against a local mock provider. It never uses a real key. Do not call the real AI provider from tests or smoke runs without telling the owner first, because it spends their credits (`bun` loads `.env` automatically).
+- After changing anything under `server/`, run `bun run build:api` and commit `api/evaluate.mjs`.
 
 ## Deployments
 
-- PromptLabReceipts: written and reviewed, not deployed yet (waiting for the owner to approve the deploy)
+- PromptLabReceipts: deployed by the owner on Arc Testnet at 0x44628DfF1151278709E00B62E82988b92B32aEB0 (public address, set as `VITE_PROMPTLAB_RECEIPTS_ADDRESS`)
+- Live site: https://arc-promptlab.vercel.app (Vercel project connected to the GitHub repo ziss123/promptlab)
 
 ## To Run
 
