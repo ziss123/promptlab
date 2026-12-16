@@ -35,7 +35,7 @@ export function ReceiptStatus({ state, hash, error, onRetry, onSkip }: ReceiptSt
     <div className="glass-card mt-3 flex items-start gap-3 rounded-2xl p-4" role="status">
       <div
         className="flex size-9 shrink-0 items-center justify-center rounded-xl"
-        style={{ background: state === 'recorded' ? 'rgba(26,128,71,0.12)' : 'var(--surface-muted)' }}
+        style={{ background: state === 'recorded' ? 'rgba(141,216,159,0.16)' : 'var(--surface-muted)' }}
       >
         {busy ? (
           <Loader2 className="size-4 animate-spin" />

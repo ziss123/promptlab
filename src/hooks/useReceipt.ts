@@ -6,6 +6,12 @@ import { ARC_CHAIN_ID, RECEIPTS_ADDRESS, receiptsAbi } from '@/contracts/promptL
 import { isUserRejection } from '@/lib/errors'
 import type { EvaluationResult } from '@/lib/evaluation'
 
+/**
+ * How often to ask the chain whether the transaction landed. The library default is 4 seconds,
+ * which can add several seconds of waiting on a chain that finalizes in under a second.
+ */
+const POLL_MS = 500
+
 export type ReceiptState = 'idle' | 'switching' | 'wallet' | 'confirming' | 'recorded' | 'skipped' | 'error'
 
 /** Publishes an evaluation receipt from the user's wallet. Gas only, no payment. */
@@ -14,7 +20,7 @@ export function useReceipt() {
   const { chainId } = useAccount()
   const { switchChainAsync, isPending: switching } = useSwitchChain()
   const write = useWriteContract()
-  const confirmation = useWaitForTransactionReceipt({ hash: write.data })
+  const confirmation = useWaitForTransactionReceipt({ hash: write.data, pollingInterval: POLL_MS })
 
   /** Resolves true only after the transaction is confirmed onchain. */
   const send = useCallback(
@@ -30,7 +36,7 @@ export function useReceipt() {
           args: [keccak256(toBytes(prompt)), result.total, result.mode === 'arc-build' ? 1 : 0],
           chainId: ARC_CHAIN_ID,
         })
-        const receipt = await waitForTransactionReceipt(config, { hash, chainId: ARC_CHAIN_ID })
+        const receipt = await waitForTransactionReceipt(config, { hash, chainId: ARC_CHAIN_ID, pollingInterval: POLL_MS })
         return receipt.status === 'success'
       } catch {
         // The failure is surfaced through `write.error` and the `state` below.

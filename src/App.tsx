@@ -3,13 +3,20 @@ import { useAccount } from 'wagmi'
 import { toast } from 'sonner'
 import { Header } from '@/components/Header'
 import { HistorySheet } from '@/components/HistorySheet'
-import { ImprovedPrompt } from '@/components/ImprovedPrompt'
+import { ActivityCard } from '@/components/ActivityCard'
+import { ImprovedCard } from '@/components/ImprovedCard'
 import { Landing } from '@/components/Landing'
+import { LinkAppSheet } from '@/components/LinkAppSheet'
 import { PromptEditor } from '@/components/PromptEditor'
 import { ReceiptStatus } from '@/components/ReceiptStatus'
-import { ResultPanel } from '@/components/ResultPanel'
+import { ScorePanel } from '@/components/ScorePanel'
+import { TemplatesCard } from '@/components/TemplatesCard'
+import { TipsCard } from '@/components/TipsCard'
+import { LINKS_ADDRESS } from '@/contracts/promptLabBuildLinks'
 import { RECEIPTS_ADDRESS } from '@/contracts/promptLabReceipts'
 import { useHistory } from '@/hooks/useHistory'
+import { briefHash } from '@/hooks/useLinkApp'
+import { useLinks } from '@/hooks/useLinks'
 import { useReceipt } from '@/hooks/useReceipt'
 import { api } from '@/lib/api'
 import { describeError } from '@/lib/errors'
@@ -28,6 +35,8 @@ export default function App() {
   const [pending, setPending] = useState<{ prompt: string; result: EvaluationResult } | null>(null)
   const [busy, setBusy] = useState(false)
   const [historyOpen, setHistoryOpen] = useState(false)
+  const [linkOpen, setLinkOpen] = useState(false)
+  const links = useLinks()
 
   const reveal = (item: { prompt: string; result: EvaluationResult }) => {
     setResult(item.result)
@@ -74,54 +83,62 @@ export default function App() {
     setResult(item.result)
   }
 
+  const locked = pending !== null
+  const briefLinks = result ? links.forHash(briefHash(result.improved)) : []
+
   return (
-    <div className="mx-auto min-h-dvh w-full max-w-7xl px-4 pb-24 pt-5 sm:px-6">
+    <div className="mx-auto min-h-dvh w-full max-w-[1320px] px-4 pb-24 pt-6 sm:px-6">
       <Header connected={isConnected} historyCount={history.items.length} onOpenHistory={() => setHistoryOpen(true)} />
 
       {!isConnected ? (
         <Landing />
       ) : (
-      /* Wide screens: editor | build brief | analysis. Medium: editor on the left, brief and analysis stacked on the right. */
-      <main className="mt-6 grid gap-4 lg:grid-cols-2 lg:items-start xl:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)_minmax(0,1fr)]">
-        <div className="lg:row-span-2 xl:row-span-1">
-          <PromptEditor
-            prompt={prompt}
-            mode={mode}
-            busy={busy}
-            onPromptChange={setPrompt}
-            onModeChange={setMode}
-            onSubmit={() => void run()}
-          />
-        </div>
-
-        <section aria-label="Build brief">
-          <div className="glass-card rounded-3xl p-4 sm:p-5">
-            {result ? (
-              <ImprovedPrompt improved={result.improved} mode={result.mode} onUseAsPrompt={useAsPrompt} />
-            ) : (
-              <div className="flex min-h-40 flex-col justify-center rounded-2xl p-4 glass-inner">
-                <h2 className="display text-base font-semibold">Build brief</h2>
-                <p className="mt-1 text-sm text-pretty" style={{ color: 'var(--muted)' }}>
-                  {pending ? 'Your brief is ready and unlocks after the receipt is confirmed' : 'Your improved prompt appears here after you evaluate'}
-                </p>
-              </div>
-            )}
+        /* Wide: editor | improved prompt | right rail, templates under the first two. Medium: two columns. Mobile: one column. */
+        <main className="mt-6 grid gap-4 lg:grid-cols-2 xl:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)_minmax(0,340px)]">
+          <div className="grid xl:col-start-1 xl:row-start-1">
+            <PromptEditor
+              prompt={prompt}
+              mode={mode}
+              busy={busy}
+              onPromptChange={setPrompt}
+              onModeChange={setMode}
+              onSubmit={() => void run()}
+            />
           </div>
-        </section>
 
-        <div>
-          <ResultPanel result={result} busy={busy} locked={pending !== null} />
-          <ReceiptStatus
-            state={receipt.state}
-            hash={receipt.hash}
-            error={receipt.error}
-            onRetry={() => pending && void attempt(pending)}
-            onSkip={pending ? () => reveal(pending) : undefined}
-          />
-        </div>
-      </main>
+          <div className="flex flex-col gap-3 xl:col-start-2 xl:row-start-1 [&>section]:flex-1">
+            <ImprovedCard
+              result={result}
+              busy={busy}
+              locked={locked}
+              onUseAsPrompt={useAsPrompt}
+              onLinkApp={LINKS_ADDRESS ? () => setLinkOpen(true) : undefined}
+              linkCount={briefLinks.length}
+            />
+            <ReceiptStatus
+              state={receipt.state}
+              hash={receipt.hash}
+              error={receipt.error}
+              onRetry={() => pending && void attempt(pending)}
+              onSkip={pending ? () => reveal(pending) : undefined}
+            />
+          </div>
+
+          <aside className="grid gap-4 md:grid-cols-2 lg:col-span-2 xl:col-span-1 xl:col-start-3 xl:row-span-2 xl:row-start-1 xl:grid-cols-1 xl:content-start">
+            <ScorePanel result={result} locked={locked} />
+            <ActivityCard items={history.items} onSelect={openHistoryItem} onViewAll={() => setHistoryOpen(true)} />
+            <div className="md:col-span-2 xl:col-span-1">
+              <TipsCard />
+            </div>
+          </aside>
+
+          <div className="grid lg:col-span-2 xl:col-span-2 xl:col-start-1 xl:row-start-2">
+            <TemplatesCard mode={mode} onPick={setPrompt} />
+          </div>
+        </main>
       )}
 
+      <LinkAppSheet open={linkOpen} onClose={() => setLinkOpen(false)} result={result} links={briefLinks} onLinked={links.add} />
       <HistorySheet open={historyOpen} items={history.items} onClose={() => setHistoryOpen(false)} onSelect={openHistoryItem} onClear={history.clear} />
     </div>
   )

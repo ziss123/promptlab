@@ -91,9 +91,9 @@ export function Landing() {
               <li key={step.title} className="glass-card rounded-3xl p-5">
                 <div className="flex items-center justify-between">
                   <div className="flex size-11 items-center justify-center rounded-2xl" style={{ background: 'var(--accent)' }}>
-                    <step.icon className="size-5 text-white" />
+                    <step.icon className="size-5" style={{ color: 'var(--accent-ink)' }} />
                   </div>
-                  <span className="display text-3xl font-bold tabular-nums" style={{ color: 'rgba(18,45,69,0.14)' }}>
+                  <span className="display text-3xl font-bold tabular-nums" style={{ color: 'rgba(255,255,255,0.16)' }}>
                     {index + 1}
                   </span>
                 </div>

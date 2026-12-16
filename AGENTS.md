@@ -10,7 +10,7 @@ Free community tool. Evaluates a prompt (clarity, specificity, context, utility)
 
 ## Tech Stack
 
-- Frontend: React 18, Vite, TypeScript, Tailwind CSS (Arc Light tokens in `src/index.css`)
+- Frontend: React 18, Vite, TypeScript, Tailwind CSS (Arc Dark tokens in `src/index.css`)
 - API: `server/` Node middleware mounted by `server/api.ts` as a Vite plugin
 - wagmi, ConnectKit and the Arc Testnet config are still wired in `src/main.tsx` and `src/config.ts` but unused by the UI
 
@@ -54,6 +54,7 @@ The rule-based scorer is only a fallback: it checks keywords, ignores its own bo
 ## Deployments
 
 - PromptLabReceipts: deployed by the owner on Arc Testnet at 0x44628DfF1151278709E00B62E82988b92B32aEB0 (public address, set as `VITE_PROMPTLAB_RECEIPTS_ADDRESS`)
+- PromptLabBuildLinks: deployed by the owner on Arc Testnet at 0xDaBB4acB1fEFA2FC471322f2D90A93c68065731d (public, set as `VITE_PROMPTLAB_LINKS_ADDRESS`). `link(promptHash, app, score, mode)` records a claim that an app was built from a brief. `ownerVerified` in the event only means the app's `owner()` returned the caller, never proof the app came from the prompt. UI: `src/components/LinkAppSheet.tsx`, `src/hooks/useLinkApp.ts`; the hash is keccak256 of the improved brief.
 - Live site: https://arc-promptlab.vercel.app (Vercel project connected to the GitHub repo ziss123/promptlab)
 
 ## To Run

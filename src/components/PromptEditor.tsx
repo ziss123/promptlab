@@ -1,4 +1,5 @@
-import { Loader2, Wand2 } from 'lucide-react'
+import { useState } from 'react'
+import { ArrowRight, Lightbulb, Loader2, PenLine, ShieldAlert, Sparkles } from 'lucide-react'
 import { MAX_PROMPT_CHARS, type EvalMode } from '@/lib/evaluation'
 import { TEMPLATES } from '@/lib/templates'
 
@@ -17,16 +18,31 @@ const MODES: { id: EvalMode; label: string; hint: string }[] = [
 ]
 
 export function PromptEditor({ prompt, mode, busy, onPromptChange, onModeChange, onSubmit }: PromptEditorProps) {
-  const templates = TEMPLATES.filter((t) => t.mode === mode)
+  const [exampleIndex, setExampleIndex] = useState(0)
+  const examples = TEMPLATES.filter((t) => t.mode === mode)
+
+  const tryExample = () => {
+    const next = examples[exampleIndex % examples.length]
+    if (next) onPromptChange(next.prompt)
+    setExampleIndex((index) => index + 1)
+  }
 
   return (
-    <section className="glass-card rounded-3xl p-5 sm:p-6">
-      <h1 className="display text-balance text-2xl font-bold sm:text-3xl">Evaluate your prompt</h1>
-      <p className="mt-1 max-w-prose text-pretty text-sm" style={{ color: 'var(--muted)' }}>
-        Get a score and see what is missing then copy a stronger version
-      </p>
+    <section className="glass-card flex flex-col rounded-3xl p-5 sm:p-6">
+      <div className="flex items-center justify-between gap-3">
+        <div className="flex items-center gap-3">
+          <div className="icon-tile flex size-10 items-center justify-center rounded-xl">
+            <PenLine className="size-5" style={{ color: 'var(--accent)' }} />
+          </div>
+          <h2 className="display text-xl font-semibold">Your Prompt</h2>
+        </div>
+        <button onClick={tryExample} className="btn-ghost flex min-h-11 items-center gap-1.5 rounded-full px-4 text-sm font-semibold">
+          <Sparkles className="size-4" style={{ color: 'var(--accent)' }} />
+          Try an example
+        </button>
+      </div>
 
-      <div role="tablist" aria-label="Evaluation mode" className="mt-5 grid grid-cols-2 gap-1 rounded-2xl p-1" style={{ background: 'var(--surface-muted)' }}>
+      <div role="tablist" aria-label="Evaluation mode" className="mt-4 grid grid-cols-2 gap-1 rounded-2xl p-1" style={{ background: 'rgba(255,255,255,0.05)' }}>
         {MODES.map((m) => (
           <button
             key={m.id}
@@ -34,7 +50,7 @@ export function PromptEditor({ prompt, mode, busy, onPromptChange, onModeChange,
             aria-selected={mode === m.id}
             onClick={() => onModeChange(m.id)}
             className="min-h-11 rounded-xl px-3 text-sm font-semibold transition-colors"
-            style={mode === m.id ? { background: '#fff', color: 'var(--ink)', boxShadow: '0 1px 6px rgba(18,45,69,0.12)' } : { color: 'var(--muted)' }}
+            style={mode === m.id ? { background: 'var(--surface-strong)', color: 'var(--ink)', boxShadow: '0 0 0 1px var(--border-strong)' } : { color: 'var(--muted)' }}
           >
             {m.label}
           </button>
@@ -44,7 +60,7 @@ export function PromptEditor({ prompt, mode, busy, onPromptChange, onModeChange,
         {MODES.find((m) => m.id === mode)?.hint}
       </p>
 
-      <div className="glass-inner mt-4 rounded-2xl p-4">
+      <div className="glass-inner mt-3 flex min-h-72 flex-1 flex-col rounded-2xl">
         <label htmlFor="prompt" className="sr-only">
           Your prompt
         </label>
@@ -53,44 +69,39 @@ export function PromptEditor({ prompt, mode, busy, onPromptChange, onModeChange,
           value={prompt}
           maxLength={MAX_PROMPT_CHARS}
           onChange={(event) => onPromptChange(event.target.value)}
-          placeholder={mode === 'arc-build' ? 'Build a tip jar app where fans send USDC to a creator' : 'Create a 2D platformer game'}
-          rows={9}
-          className="w-full resize-none bg-transparent text-base leading-relaxed outline-none placeholder:text-slate-400"
+          placeholder={
+            mode === 'arc-build'
+              ? 'Paste your prompt here or describe your idea\n\nFor example Create a fun 3D racing game on Arc with USDC rewards'
+              : 'Paste your prompt here or describe your idea\n\nFor example Create a 2D platformer game'
+          }
+          className="min-h-48 w-full flex-1 resize-none bg-transparent p-4 text-base leading-relaxed outline-none"
         />
-        <div className="mt-1 flex items-center justify-between text-xs tabular-nums" style={{ color: 'var(--subtle)' }}>
-          <span>Never paste secrets or private keys</span>
-          <span>
-            {prompt.length}/{MAX_PROMPT_CHARS}
-          </span>
+        <div className="shrink-0 space-y-1.5 px-4 pb-3 pt-3 text-xs" style={{ color: 'var(--subtle)', borderTop: '1px solid var(--border)' }}>
+          <div className="flex items-center justify-between gap-3">
+            <span className="flex min-w-0 items-center gap-1.5">
+              <Lightbulb className="size-3.5 shrink-0" />
+              <span className="truncate">Be specific about your goal and audience</span>
+            </span>
+            <span className="shrink-0 tabular-nums">
+              {prompt.length}/{MAX_PROMPT_CHARS}
+            </span>
+          </div>
+          <div className="flex items-center gap-1.5">
+            <ShieldAlert className="size-3.5 shrink-0" />
+            Never paste secrets or private keys
+          </div>
         </div>
       </div>
 
       <button
         onClick={onSubmit}
         disabled={busy || prompt.trim().length < 3}
-        className="btn-primary mt-4 flex min-h-12 w-full items-center justify-center gap-2 rounded-2xl text-sm font-semibold"
+        className="btn-primary mt-3 flex min-h-12 w-full items-center justify-center gap-2 rounded-2xl text-sm font-semibold"
       >
-        {busy ? <Loader2 className="size-4 animate-spin" /> : <Wand2 className="size-4" />}
-        {busy ? 'Evaluating' : 'Evaluate prompt'}
+        {busy ? <Loader2 className="size-4 animate-spin" /> : <Sparkles className="size-4" />}
+        {busy ? 'Evaluating' : 'Evaluate Prompt'}
+        {!busy && <ArrowRight className="size-4" />}
       </button>
-
-      <div className="mt-6">
-        <div className="mb-2 text-xs font-semibold uppercase" style={{ color: 'var(--subtle)', letterSpacing: '0.08em' }}>
-          Start from an idea
-        </div>
-        <div className="flex flex-wrap gap-2">
-          {templates.map((template) => (
-            <button
-              key={template.id}
-              onClick={() => onPromptChange(template.prompt)}
-              title={template.blurb}
-              className="btn-ghost min-h-11 rounded-full px-4 text-sm font-medium"
-            >
-              {template.title}
-            </button>
-          ))}
-        </div>
-      </div>
     </section>
   )
 }

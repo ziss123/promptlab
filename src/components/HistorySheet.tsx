@@ -30,7 +30,7 @@ export function HistorySheet({ open, items, onClose, onSelect, onClear }: Histor
                     onSelect(item)
                     onClose()
                   }}
-                  className="glass-inner flex min-h-14 w-full items-center gap-3 rounded-2xl p-3 text-left transition-colors hover:bg-white"
+                  className="glass-inner flex min-h-14 w-full items-center gap-3 rounded-2xl p-3 text-left transition-colors hover:bg-white/10"
                 >
                   <span className="display flex size-11 shrink-0 items-center justify-center rounded-xl text-lg font-bold tabular-nums" style={{ background: 'var(--surface-muted)' }}>
                     {item.result.total}

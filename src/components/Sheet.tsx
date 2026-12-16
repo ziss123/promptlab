@@ -28,16 +28,16 @@ export function Sheet({ open, title, onClose, children }: SheetProps) {
           exit={{ opacity: 0 }}
           onClick={onClose}
         >
-          <div className="absolute inset-0 bg-black/25 backdrop-blur-sm" />
+          <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" />
           <motion.section
             role="dialog"
             aria-modal="true"
             aria-label={title}
             className="relative max-h-[92dvh] w-full max-w-md overflow-y-auto rounded-t-3xl sm:rounded-3xl"
             style={{
-              background: 'rgba(255,255,255,0.92)',
-              backdropFilter: 'blur(40px) saturate(200%)',
-              WebkitBackdropFilter: 'blur(40px) saturate(200%)',
+              background: '#122d45',
+              border: '1px solid var(--border)',
+              boxShadow: '0 30px 80px -30px rgba(0,0,0,0.8)',
             }}
             initial={{ y: 48, opacity: 0 }}
             animate={{ y: 0, opacity: 1 }}

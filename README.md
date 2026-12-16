@@ -45,11 +45,12 @@ bun run dev
 
 ### Environment variables
 
-Set these in `.env` and restart the dev server after changing them. All are optional.
+Copy `.env.example` to `.env`, set these and restart the dev server after changing them. All are optional.
 
 | Name | Purpose |
 | --- | --- |
 | `VITE_PROMPTLAB_RECEIPTS_ADDRESS` | Address of the deployed receipts contract on Arc Testnet. Public. Without it, receipts are off |
+| `VITE_PROMPTLAB_LINKS_ADDRESS` | Address of the deployed build links contract on Arc Testnet. Public. Without it, the "Link my app" button is hidden |
 | `AI_BASE_URL` | Base URL of an OpenAI-compatible AI provider |
 | `AI_API_KEY` | API key for that provider. Server only, never sent to the browser |
 | `AI_MODEL` | Model name to use |
@@ -65,7 +66,7 @@ The built-in scorer is a fallback. It checks completeness with keyword rules and
 ## Deploying
 
 1. Push the repository to GitHub and import it in Vercel.
-2. Set `AI_BASE_URL`, `AI_API_KEY`, `AI_MODEL` and `VITE_PROMPTLAB_RECEIPTS_ADDRESS` in the project environment. Keep `AI_API_KEY` secret and never prefix it with `VITE_`.
+2. Set `AI_BASE_URL`, `AI_API_KEY`, `AI_MODEL`, `VITE_PROMPTLAB_RECEIPTS_ADDRESS` and `VITE_PROMPTLAB_LINKS_ADDRESS` in the project environment. Keep `AI_API_KEY` secret and never prefix it with `VITE_`.
 3. `vercel.json` sets the install, build and output settings. Run `bun run build:api` after changing anything in `server/` and commit the updated `api/evaluate.mjs`.
 
 Notes:
