@@ -52,7 +52,7 @@ export function ActivityCard({ items, onSelect, onViewAll }: ActivityCardProps) 
                   </span>
                   <span className="min-w-0 flex-1">
                     <span className="block truncate text-sm font-semibold">{item.prompt}</span>
-                    <span className="block text-xs" style={{ color: 'var(--subtle)' }}>
+                    <span className="block text-[0.84rem]" style={{ color: 'var(--subtle)' }}>
                       {ago(item.createdAt)}
                     </span>
                   </span>

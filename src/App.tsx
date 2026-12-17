@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { useAccount } from 'wagmi'
 import { toast } from 'sonner'
 import { Header } from '@/components/Header'
@@ -38,10 +38,24 @@ export default function App() {
   const [linkOpen, setLinkOpen] = useState(false)
   const links = useLinks()
 
+  const resultsRef = useRef<HTMLDivElement>(null)
+
   const reveal = (item: { prompt: string; result: EvaluationResult }) => {
     setResult(item.result)
     history.add(item.prompt, item.result)
     setPending(null)
+    // On a single column layout the result sits below the editor, so bring it into view.
+    if (window.matchMedia('(max-width: 1023px)').matches) {
+      setTimeout(() => resultsRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 80)
+    }
+  }
+
+  /** Adds a labelled line for a missing item so the user can fill it in. */
+  const addToPrompt = (item: string) => {
+    const label = item.replace(/\s+/g, ' ').trim().slice(0, 80)
+    setPrompt((current) => `${current.trimEnd()}\n${label}: `.slice(0, MAX_PROMPT_CHARS).trimStart())
+    window.scrollTo({ top: 0, behavior: 'smooth' })
+    document.getElementById('prompt')?.focus()
   }
 
   /** Asks the wallet for the receipt and reveals the result only after it is confirmed. */
@@ -101,7 +115,7 @@ export default function App() {
           Check your prompt and get a clearer and more effective version for your next build
         </p>
         {/* Wide: editor | improved prompt | right rail, templates under the first two. Medium: two columns. Mobile: one column. */}
-        <main className="mt-3 grid gap-3 lg:grid-cols-2 xl:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)_minmax(0,320px)]">
+        <main className="mt-3 grid items-start gap-3 lg:grid-cols-2 xl:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)_minmax(0,320px)]">
           <div className="grid xl:col-start-1 xl:row-start-1">
             <PromptEditor
               prompt={prompt}
@@ -113,12 +127,14 @@ export default function App() {
             />
           </div>
 
-          <div className="flex flex-col gap-3 xl:col-start-2 xl:row-start-1 [&>section]:flex-1">
+          <div ref={resultsRef} className="flex scroll-mt-20 flex-col gap-3 xl:col-start-2 xl:row-start-1">
             <ImprovedCard
               result={result}
               busy={busy}
               locked={locked}
+              currentPrompt={prompt}
               onUseAsPrompt={useAsPrompt}
+              onAddToPrompt={addToPrompt}
               onLinkApp={LINKS_ADDRESS ? () => setLinkOpen(true) : undefined}
               linkCount={briefLinks.length}
             />

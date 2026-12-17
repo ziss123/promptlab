@@ -31,45 +31,52 @@ export function ReceiptStatus({ state, hash, error, onRetry, onSkip }: ReceiptSt
               ? 'Receipt not recorded'
               : 'Could not record the receipt'
 
+  if (state === 'recorded') {
+    return (
+      <div className="glass-card flex items-center gap-2.5 rounded-2xl px-4 py-2.5" role="status">
+        <Check className="size-4 shrink-0" style={{ color: 'var(--success)' }} />
+        <span className="text-sm font-semibold">Receipt recorded on Arc</span>
+        {hash && (
+          <a
+            href={buildTxExplorerUrl(ARC_CHAIN_ID, hash)}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="ml-auto inline-flex min-h-9 items-center gap-1 text-[0.84rem] font-medium"
+            style={{ color: 'var(--accent)' }}
+          >
+            View transaction <ExternalLink className="size-3" />
+          </a>
+        )}
+      </div>
+    )
+  }
+
   return (
-    <div className="glass-card mt-3 flex items-start gap-3 rounded-2xl p-4" role="status">
+    <div className="glass-card flex items-start gap-3 rounded-2xl p-4" role="status">
       <div
         className="flex size-9 shrink-0 items-center justify-center rounded-xl"
-        style={{ background: state === 'recorded' ? 'rgba(141,216,159,0.16)' : 'var(--surface-muted)' }}
+        style={{ background: 'var(--surface-muted)' }}
       >
         {busy ? (
           <Loader2 className="size-4 animate-spin" />
-        ) : state === 'recorded' ? (
-          <Check className="size-4" style={{ color: 'var(--success)' }} />
         ) : (
           <ReceiptText className="size-4" style={{ color: 'var(--muted)' }} />
         )}
       </div>
       <div className="min-w-0 flex-1">
         <div className="text-sm font-semibold">{title}</div>
-        {state === 'recorded' && hash && (
-          <a
-            href={buildTxExplorerUrl(ARC_CHAIN_ID, hash)}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="mt-1 inline-flex items-center gap-1 text-xs font-medium"
-            style={{ color: 'var(--accent-hover)' }}
-          >
-            View transaction <ExternalLink className="size-3" />
-          </a>
-        )}
         {state === 'wallet' && (
-          <p className="mt-0.5 text-xs" style={{ color: 'var(--muted)' }}>
+          <p className="mt-0.5 text-[0.84rem]" style={{ color: 'var(--muted)' }}>
             Only a prompt hash and your score are published and you pay gas in USDC with no other charge
           </p>
         )}
         {state === 'skipped' && (
-          <p className="mt-0.5 text-xs" style={{ color: 'var(--muted)' }}>
+          <p className="mt-0.5 text-[0.84rem]" style={{ color: 'var(--muted)' }}>
             Confirm the receipt to reveal your result
           </p>
         )}
         {state === 'error' && (
-          <p className="mt-0.5 text-xs text-pretty" style={{ color: 'var(--danger)' }}>
+          <p className="mt-0.5 text-[0.84rem] text-pretty" style={{ color: 'var(--danger)' }}>
             {describeError(error)}
           </p>
         )}

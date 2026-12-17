@@ -82,7 +82,7 @@ export function ScorePanel({ result, locked }: ScorePanelProps) {
       </div>
 
       {locked && !result && (
-        <p className="mt-3 text-xs text-pretty" style={{ color: 'var(--muted)' }}>
+        <p className="mt-3 text-[0.84rem] text-pretty" style={{ color: 'var(--muted)' }}>
           Your score unlocks after the receipt is confirmed
         </p>
       )}
@@ -93,7 +93,7 @@ export function ScorePanel({ result, locked }: ScorePanelProps) {
             <div className="display text-lg font-semibold" style={{ color: tone }}>
               {scoreLabel(total)}
             </div>
-            <p className="mt-0.5 flex items-center gap-1.5 text-xs" style={{ color: 'var(--muted)' }}>
+            <p className="mt-0.5 flex items-center gap-1.5 text-[0.84rem]" style={{ color: 'var(--muted)' }}>
               {result.engine === 'ai' ? <Sparkles className="size-3.5" /> : <Cpu className="size-3.5" />}
               {result.engine === 'ai' ? 'Scored by AI' : result.aiUnavailable ? 'AI unavailable so built-in rules were used' : 'Scored by built-in rules'}
             </p>
@@ -103,7 +103,7 @@ export function ScorePanel({ result, locked }: ScorePanelProps) {
             {DIMENSIONS.map((key) => {
               const entry = result.dimensions[key]
               return (
-                <li key={key} className="text-xs text-pretty" style={{ color: 'var(--muted)' }}>
+                <li key={key} className="text-[0.84rem] text-pretty" style={{ color: 'var(--muted)' }}>
                   <span className="font-semibold" style={{ color: DIMENSION_COLORS[key] }}>
                     {DIMENSION_LABELS[key]}
                   </span>{' '}
@@ -115,7 +115,7 @@ export function ScorePanel({ result, locked }: ScorePanelProps) {
 
           {result.tips.length > 0 && (
             <div>
-              <div className="mb-2 text-xs font-semibold uppercase" style={{ color: 'var(--subtle)', letterSpacing: '0.08em' }}>
+              <div className="mb-2 text-[0.84rem] font-semibold uppercase" style={{ color: 'var(--subtle)', letterSpacing: '0.08em' }}>
                 Quick fixes
               </div>
               <ul className="space-y-1.5 text-sm">

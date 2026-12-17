@@ -60,7 +60,7 @@ export function PromptEditor({ prompt, mode, busy, onPromptChange, onModeChange,
         {MODES.find((m) => m.id === mode)?.hint}
       </p>
 
-      <div className="glass-inner mt-3 flex min-h-72 flex-1 flex-col rounded-2xl">
+      <div className="glass-inner mt-3 flex flex-col rounded-2xl">
         <label htmlFor="prompt" className="sr-only">
           Your prompt
         </label>
@@ -69,14 +69,37 @@ export function PromptEditor({ prompt, mode, busy, onPromptChange, onModeChange,
           value={prompt}
           maxLength={MAX_PROMPT_CHARS}
           onChange={(event) => onPromptChange(event.target.value)}
+          onKeyDown={(event) => {
+            if (event.key === 'Enter' && (event.ctrlKey || event.metaKey) && !busy && prompt.trim().length >= 3) {
+              event.preventDefault()
+              onSubmit()
+            }
+          }}
           placeholder={
             mode === 'arc-build'
               ? 'Paste your prompt here or describe your idea\n\nFor example Create a fun 3D racing game on Arc with USDC rewards'
               : 'Paste your prompt here or describe your idea\n\nFor example Create a 2D platformer game'
           }
-          className="min-h-48 w-full flex-1 resize-none bg-transparent p-4 text-base leading-relaxed outline-none"
+          className="h-52 w-full resize-none overflow-auto bg-transparent p-4 text-base leading-relaxed outline-none"
         />
-        <div className="shrink-0 space-y-1.5 px-4 pb-3 pt-3 text-xs" style={{ color: 'var(--subtle)', borderTop: '1px solid var(--border)' }}>
+        {prompt.trim().length === 0 && (
+          <div className="flex flex-wrap items-center gap-1.5 px-4 pb-3">
+            <span className="text-[0.84rem] font-semibold" style={{ color: 'var(--muted)' }}>
+              Start from
+            </span>
+            {examples.slice(0, 4).map((example) => (
+              <button
+                key={example.id}
+                onClick={() => onPromptChange(example.prompt)}
+                className="rounded-full px-3 py-1.5 text-[0.84rem] font-medium transition-colors hover:brightness-95"
+                style={{ background: 'var(--surface-strong)', color: 'var(--ink-2)', boxShadow: '0 0 0 1px var(--border)' }}
+              >
+                {example.title}
+              </button>
+            ))}
+          </div>
+        )}
+        <div className="shrink-0 space-y-1.5 px-4 pb-3 pt-3 text-[0.84rem]" style={{ color: 'var(--muted)', borderTop: '1px solid var(--border)' }}>
           <div className="flex items-center justify-between gap-3">
             <span className="flex min-w-0 items-center gap-1.5">
               <Lightbulb className="size-3.5 shrink-0" />
