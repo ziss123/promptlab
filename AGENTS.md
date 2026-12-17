@@ -1,4 +1,4 @@
-# Arc PromptLab
+# PromptLab
 
 > Built with Arc Studio - money-powered apps in minutes
 

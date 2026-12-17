@@ -54,6 +54,8 @@ export default function App() {
     setBusy(true)
     setResult(null)
     setPending(null)
+    // Switch the wallet network while the score is computed so it does not add time later.
+    if (canRecord) void receipt.prepare()
     try {
       const response = await api.evaluate(prompt, mode)
       const item = { prompt: prompt.trim(), result: response.result }

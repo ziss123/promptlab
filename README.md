@@ -1,4 +1,4 @@
-# Arc PromptLab
+# PromptLab
 
 A free tool that scores a prompt, shows what is missing and gives you a stronger version. In "Build on Arc Studio" mode it produces a structured brief you can paste into Arc Studio to build an onchain app on Arc Testnet.
 

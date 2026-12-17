@@ -56,7 +56,7 @@ export function Header({ connected, historyCount, onOpenHistory }: HeaderProps) 
           </div>
           <div className="leading-tight">
             <div className="display text-lg font-bold">
-              <span style={{ color: 'var(--accent)' }}>Arc</span> PromptLab
+              <span style={{ color: 'var(--accent)' }}>Prompt</span>Lab
             </div>
             {!connected && (
               <div className="text-xs" style={{ color: 'var(--muted)' }}>

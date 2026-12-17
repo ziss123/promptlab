@@ -1,9 +1,9 @@
 import { useCallback } from 'react'
 import { keccak256, toBytes } from 'viem'
 import { useAccount, useConfig, useSwitchChain, useWaitForTransactionReceipt, useWriteContract } from 'wagmi'
-import { waitForTransactionReceipt } from 'wagmi/actions'
+import { getPublicClient, waitForTransactionReceipt } from 'wagmi/actions'
 import { ARC_CHAIN_ID, RECEIPTS_ADDRESS, receiptsAbi } from '@/contracts/promptLabReceipts'
-import { isUserRejection } from '@/lib/errors'
+import { isUnsupportedRpcMethod, isUserRejection } from '@/lib/errors'
 import type { EvaluationResult } from '@/lib/evaluation'
 
 /**
@@ -17,7 +17,7 @@ export type ReceiptState = 'idle' | 'switching' | 'wallet' | 'confirming' | 'rec
 /** Publishes an evaluation receipt from the user's wallet. Gas only, no payment. */
 export function useReceipt() {
   const config = useConfig()
-  const { chainId } = useAccount()
+  const { address, chainId } = useAccount()
   const { switchChainAsync, isPending: switching } = useSwitchChain()
   const write = useWriteContract()
   const confirmation = useWaitForTransactionReceipt({ hash: write.data, pollingInterval: POLL_MS })
@@ -26,16 +26,39 @@ export function useReceipt() {
   const send = useCallback(
     async (prompt: string, result: EvaluationResult): Promise<boolean> => {
       if (!RECEIPTS_ADDRESS) return false
+      const contract = RECEIPTS_ADDRESS
       write.reset()
       try {
         if (chainId !== ARC_CHAIN_ID) await switchChainAsync({ chainId: ARC_CHAIN_ID })
-        const hash = await write.writeContractAsync({
-          address: RECEIPTS_ADDRESS,
-          abi: receiptsAbi,
-          functionName: 'record',
-          args: [keccak256(toBytes(prompt)), result.total, result.mode === 'arc-build' ? 1 : 0],
-          chainId: ARC_CHAIN_ID,
-        })
+        const args = [keccak256(toBytes(prompt)), result.total, result.mode === 'arc-build' ? 1 : 0] as const
+        const submit = (gas?: bigint) =>
+          write.writeContractAsync({
+            address: contract,
+            abi: receiptsAbi,
+            functionName: 'record',
+            args,
+            chainId: ARC_CHAIN_ID,
+            ...(gas ? { gas } : {}),
+          })
+
+        let hash: `0x${string}`
+        try {
+          hash = await submit()
+        } catch (error) {
+          // The public Arc node does not support every optional call a wallet may make while it
+          // prepares a transaction. Retry once with the gas limit decided here, so the wallet
+          // has less to ask the node.
+          if (!isUnsupportedRpcMethod(error) || !address) throw error
+          const estimate = await getPublicClient(config, { chainId: ARC_CHAIN_ID })?.estimateContractGas({
+            address: contract,
+            abi: receiptsAbi,
+            functionName: 'record',
+            args,
+            account: address,
+          })
+          if (!estimate) throw error
+          hash = await submit((estimate * 12n) / 10n)
+        }
         const receipt = await waitForTransactionReceipt(config, { hash, chainId: ARC_CHAIN_ID, pollingInterval: POLL_MS })
         return receipt.status === 'success'
       } catch {
@@ -43,8 +66,21 @@ export function useReceipt() {
         return false
       }
     },
-    [chainId, switchChainAsync, write, config],
+    [address, chainId, switchChainAsync, write, config],
   )
+
+  /**
+   * Moves the wallet to Arc Testnet ahead of time. Called when evaluation starts so the network
+   * switch happens while the score is being computed instead of after it.
+   */
+  const prepare = useCallback(async () => {
+    if (!RECEIPTS_ADDRESS || chainId === ARC_CHAIN_ID) return
+    try {
+      await switchChainAsync({ chainId: ARC_CHAIN_ID })
+    } catch {
+      // Not fatal: the receipt step asks again if the wallet is still on another network.
+    }
+  }, [chainId, switchChainAsync])
 
   const failure = write.error ?? confirmation.error
   let state: ReceiptState = 'idle'
@@ -54,5 +90,5 @@ export function useReceipt() {
   else if (confirmation.isSuccess) state = 'recorded'
   else if (failure) state = isUserRejection(failure) ? 'skipped' : 'error'
 
-  return { state, hash: write.data, error: failure, send }
+  return { state, hash: write.data, error: failure, send, prepare }
 }
