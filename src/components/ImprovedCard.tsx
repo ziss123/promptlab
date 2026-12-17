@@ -31,14 +31,14 @@ export function ImprovedCard({ result, busy, locked, onUseAsPrompt, onLinkApp, l
   }
 
   return (
-    <section className="glass-card flex flex-col rounded-3xl p-5 sm:p-6" aria-label="Improved prompt">
+    <section className="glass-card flex flex-col rounded-3xl p-4 sm:p-5" aria-label="Improved prompt">
       <div className="flex items-center justify-between gap-3">
         <div className="flex items-center gap-3">
           <div className="icon-tile flex size-10 items-center justify-center rounded-xl">
             <Sparkles className="size-5" style={{ color: 'var(--accent)' }} />
           </div>
           <div className="leading-tight">
-            <h2 className="display text-xl font-semibold">Improved Prompt</h2>
+            <h2 className="display text-lg font-semibold">Improved Prompt</h2>
             {result?.mode === 'arc-build' && (
               <p className="text-xs" style={{ color: 'var(--subtle)' }}>
                 Arc Studio build brief
@@ -98,8 +98,8 @@ export function ImprovedCard({ result, busy, locked, onUseAsPrompt, onLinkApp, l
         </div>
       ) : busy ? (
         <div className="mt-4 flex-1 space-y-3" aria-busy="true">
-          <div className="h-48 animate-pulse rounded-2xl" style={{ background: 'rgba(255,255,255,0.06)' }} />
-          <div className="h-6 w-2/3 animate-pulse rounded-full" style={{ background: 'rgba(255,255,255,0.06)' }} />
+          <div className="h-48 animate-pulse rounded-2xl" style={{ background: 'rgba(92,56,22,0.1)' }} />
+          <div className="h-6 w-2/3 animate-pulse rounded-full" style={{ background: 'rgba(92,56,22,0.1)' }} />
         </div>
       ) : locked ? (
         <div className="glass-inner mt-4 flex min-h-64 flex-1 flex-col items-center justify-center rounded-2xl p-6 text-center">

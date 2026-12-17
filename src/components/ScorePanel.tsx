@@ -5,10 +5,10 @@ const RADIUS = 52
 const CIRCUMFERENCE = 2 * Math.PI * RADIUS
 
 const DIMENSION_COLORS: Record<Dimension, string> = {
-  clarity: '#6fe0a2',
-  specificity: '#f5b04a',
-  context: '#f08bb8',
-  utility: '#7fb2ff',
+  clarity: '#1a7a43',
+  specificity: '#9a5b00',
+  context: '#b0306a',
+  utility: '#2457b8',
 }
 
 function toneFor(total: number) {
@@ -27,16 +27,16 @@ export function ScorePanel({ result, locked }: ScorePanelProps) {
   const tone = result ? toneFor(total) : 'var(--accent)'
 
   return (
-    <section className="glass-card rounded-3xl p-5" aria-label="Prompt score">
+    <section className="glass-card rounded-3xl p-4" aria-label="Prompt score">
       <div className="flex items-center gap-3">
         <div className="icon-tile flex size-10 items-center justify-center rounded-xl">
           <BarChart3 className="size-5" style={{ color: 'var(--accent)' }} />
         </div>
-        <h2 className="display text-xl font-semibold">Prompt Score</h2>
+        <h2 className="display text-lg font-semibold">Prompt Score</h2>
       </div>
 
       <div className="mt-4 flex items-center gap-4">
-        <div className="relative size-32 shrink-0">
+        <div className="relative size-28 shrink-0">
           <svg viewBox="0 0 120 120" className="size-full -rotate-90">
             <circle cx="60" cy="60" r={RADIUS} fill="none" stroke="var(--track)" strokeWidth="10" />
             <circle
@@ -90,7 +90,7 @@ export function ScorePanel({ result, locked }: ScorePanelProps) {
       {result && (
         <div className="mt-4 space-y-4">
           <div>
-            <div className="display text-xl font-semibold" style={{ color: tone }}>
+            <div className="display text-lg font-semibold" style={{ color: tone }}>
               {scoreLabel(total)}
             </div>
             <p className="mt-0.5 flex items-center gap-1.5 text-xs" style={{ color: 'var(--muted)' }}>

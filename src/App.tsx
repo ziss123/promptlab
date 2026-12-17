@@ -87,14 +87,19 @@ export default function App() {
   const briefLinks = result ? links.forHash(briefHash(result.improved)) : []
 
   return (
-    <div className="mx-auto min-h-dvh w-full max-w-[1320px] px-4 pb-24 pt-6 sm:px-6">
+    <div className="min-h-dvh">
       <Header connected={isConnected} historyCount={history.items.length} onOpenHistory={() => setHistoryOpen(true)} />
 
+      <div className="mx-auto w-full max-w-[1200px] px-4 pb-24 pt-5 sm:px-6">
       {!isConnected ? (
         <Landing />
       ) : (
-        /* Wide: editor | improved prompt | right rail, templates under the first two. Medium: two columns. Mobile: one column. */
-        <main className="mt-6 grid gap-4 lg:grid-cols-2 xl:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)_minmax(0,340px)]">
+        <>
+        <p className="text-pretty text-sm" style={{ color: 'var(--muted)' }}>
+          Check your prompt and get a clearer and more effective version for your next build
+        </p>
+        {/* Wide: editor | improved prompt | right rail, templates under the first two. Medium: two columns. Mobile: one column. */}
+        <main className="mt-3 grid gap-3 lg:grid-cols-2 xl:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)_minmax(0,320px)]">
           <div className="grid xl:col-start-1 xl:row-start-1">
             <PromptEditor
               prompt={prompt}
@@ -124,7 +129,7 @@ export default function App() {
             />
           </div>
 
-          <aside className="grid gap-4 md:grid-cols-2 lg:col-span-2 xl:col-span-1 xl:col-start-3 xl:row-span-2 xl:row-start-1 xl:grid-cols-1 xl:content-start">
+          <aside className="grid gap-3 md:grid-cols-2 lg:col-span-2 xl:col-span-1 xl:col-start-3 xl:row-span-2 xl:row-start-1 xl:grid-cols-1 xl:content-start">
             <ScorePanel result={result} locked={locked} />
             <ActivityCard items={history.items} onSelect={openHistoryItem} onViewAll={() => setHistoryOpen(true)} />
             <div className="md:col-span-2 xl:col-span-1">
@@ -136,7 +141,9 @@ export default function App() {
             <TemplatesCard mode={mode} onPick={setPrompt} />
           </div>
         </main>
+        </>
       )}
+      </div>
 
       <LinkAppSheet open={linkOpen} onClose={() => setLinkOpen(false)} result={result} links={briefLinks} onLinked={links.add} />
       <HistorySheet open={historyOpen} items={history.items} onClose={() => setHistoryOpen(false)} onSelect={openHistoryItem} onClear={history.clear} />

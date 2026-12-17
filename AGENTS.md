@@ -10,7 +10,7 @@ Free community tool. Evaluates a prompt (clarity, specificity, context, utility)
 
 ## Tech Stack
 
-- Frontend: React 18, Vite, TypeScript, Tailwind CSS (Arc Dark tokens in `src/index.css`)
+- Frontend: React 18, Vite, TypeScript, Tailwind CSS (Arc Peach tokens in `src/index.css`)
 - API: `server/` Node middleware mounted by `server/api.ts` as a Vite plugin
 - wagmi, ConnectKit and the Arc Testnet config are still wired in `src/main.tsx` and `src/config.ts` but unused by the UI
 

@@ -28,13 +28,13 @@ export function PromptEditor({ prompt, mode, busy, onPromptChange, onModeChange,
   }
 
   return (
-    <section className="glass-card flex flex-col rounded-3xl p-5 sm:p-6">
+    <section className="glass-card flex flex-col rounded-3xl p-4 sm:p-5">
       <div className="flex items-center justify-between gap-3">
         <div className="flex items-center gap-3">
           <div className="icon-tile flex size-10 items-center justify-center rounded-xl">
             <PenLine className="size-5" style={{ color: 'var(--accent)' }} />
           </div>
-          <h2 className="display text-xl font-semibold">Your Prompt</h2>
+          <h2 className="display text-lg font-semibold">Your Prompt</h2>
         </div>
         <button onClick={tryExample} className="btn-ghost flex min-h-11 items-center gap-1.5 rounded-full px-4 text-sm font-semibold">
           <Sparkles className="size-4" style={{ color: 'var(--accent)' }} />
@@ -42,7 +42,7 @@ export function PromptEditor({ prompt, mode, busy, onPromptChange, onModeChange,
         </button>
       </div>
 
-      <div role="tablist" aria-label="Evaluation mode" className="mt-4 grid grid-cols-2 gap-1 rounded-2xl p-1" style={{ background: 'rgba(255,255,255,0.05)' }}>
+      <div role="tablist" aria-label="Evaluation mode" className="mt-4 grid grid-cols-2 gap-1 rounded-2xl p-1" style={{ background: 'rgba(255,255,255,0.4)' }}>
         {MODES.map((m) => (
           <button
             key={m.id}

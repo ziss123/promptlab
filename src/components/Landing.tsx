@@ -45,7 +45,7 @@ const fadeUp = {
 
 export function Landing() {
   return (
-    <div className="space-y-16 pb-8 pt-10 sm:space-y-20 sm:pt-16">
+    <div className="space-y-12 pb-6 pt-6 sm:space-y-16 sm:pt-12">
       <section className="mx-auto max-w-3xl text-center">
         <motion.div {...fadeUp}>
           <span
@@ -54,7 +54,7 @@ export function Landing() {
           >
             <Sparkles className="size-3.5" /> Free for the community
           </span>
-          <h1 className="display mt-5 text-balance text-4xl font-bold sm:text-6xl">Turn a rough idea into a build-ready prompt</h1>
+          <h1 className="display mt-5 text-balance text-4xl font-bold sm:text-5xl">Turn a rough idea into a build-ready prompt</h1>
           <p className="mx-auto mt-4 max-w-xl text-pretty text-base sm:text-lg" style={{ color: 'var(--muted)' }}>
             Score your prompt and see what is missing then copy a stronger version ready for Arc Studio
           </p>
@@ -83,7 +83,7 @@ export function Landing() {
 
       <section aria-labelledby="how">
         <motion.div {...fadeUp}>
-          <h2 id="how" className="display text-center text-2xl font-bold sm:text-3xl">
+          <h2 id="how" className="display text-center text-xl font-bold sm:text-2xl">
             How it works
           </h2>
           <ol className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
@@ -93,7 +93,7 @@ export function Landing() {
                   <div className="flex size-11 items-center justify-center rounded-2xl" style={{ background: 'var(--accent)' }}>
                     <step.icon className="size-5" style={{ color: 'var(--accent-ink)' }} />
                   </div>
-                  <span className="display text-3xl font-bold tabular-nums" style={{ color: 'rgba(255,255,255,0.16)' }}>
+                  <span className="display text-3xl font-bold tabular-nums" style={{ color: 'rgba(92,56,22,0.22)' }}>
                     {index + 1}
                   </span>
                 </div>
@@ -109,7 +109,7 @@ export function Landing() {
 
       <section aria-labelledby="get">
         <motion.div {...fadeUp}>
-          <h2 id="get" className="display text-center text-2xl font-bold sm:text-3xl">
+          <h2 id="get" className="display text-center text-xl font-bold sm:text-2xl">
             What you get
           </h2>
           <ul className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
@@ -132,7 +132,7 @@ export function Landing() {
 
       <section aria-labelledby="faq" className="mx-auto max-w-3xl">
         <motion.div {...fadeUp}>
-          <h2 id="faq" className="display text-center text-2xl font-bold sm:text-3xl">
+          <h2 id="faq" className="display text-center text-xl font-bold sm:text-2xl">
             Good to know
           </h2>
           <dl className="mt-8 space-y-3">

@@ -28,14 +28,14 @@ export function Sheet({ open, title, onClose, children }: SheetProps) {
           exit={{ opacity: 0 }}
           onClick={onClose}
         >
-          <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" />
+          <div className="absolute inset-0 bg-black/40 backdrop-blur-sm" />
           <motion.section
             role="dialog"
             aria-modal="true"
             aria-label={title}
             className="relative max-h-[92dvh] w-full max-w-md overflow-y-auto rounded-t-3xl sm:rounded-3xl"
             style={{
-              background: '#122d45',
+              background: '#f6e3cb',
               border: '1px solid var(--border)',
               boxShadow: '0 30px 80px -30px rgba(0,0,0,0.8)',
             }}
@@ -47,7 +47,7 @@ export function Sheet({ open, title, onClose, children }: SheetProps) {
           >
             <div className="h-1" style={{ background: 'var(--spectral)' }} />
             <div className="flex items-center justify-between px-5 pb-1 pt-4">
-              <h2 className="display text-xl font-semibold">{title}</h2>
+              <h2 className="display text-lg font-semibold">{title}</h2>
               <button
                 onClick={onClose}
                 aria-label="Close"

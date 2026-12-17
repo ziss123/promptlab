@@ -4,12 +4,12 @@ const TIPS = ['Be specific about what you want', 'Add context such as your audie
 
 export function TipsCard() {
   return (
-    <section className="glass-card rounded-3xl p-5" aria-label="Tips">
+    <section className="glass-card rounded-3xl p-4" aria-label="Tips">
       <div className="flex items-center gap-3">
         <div className="icon-tile flex size-10 items-center justify-center rounded-xl">
           <Lightbulb className="size-5" style={{ color: 'var(--warn)' }} />
         </div>
-        <h2 className="display text-xl font-semibold">Tips</h2>
+        <h2 className="display text-lg font-semibold">Tips</h2>
       </div>
       <ul className="mt-4 space-y-2.5">
         {TIPS.map((tip) => (

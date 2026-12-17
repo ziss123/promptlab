@@ -21,13 +21,13 @@ export function ActivityCard({ items, onSelect, onViewAll }: ActivityCardProps) 
   const latest = items.slice(0, 3)
 
   return (
-    <section className="glass-card rounded-3xl p-5" aria-label="Recent activity">
+    <section className="glass-card rounded-3xl p-4" aria-label="Recent activity">
       <div className="flex items-center justify-between gap-3">
         <div className="flex items-center gap-3">
           <div className="icon-tile flex size-10 items-center justify-center rounded-xl">
             <History className="size-5" style={{ color: 'var(--accent)' }} />
           </div>
-          <h2 className="display text-xl font-semibold">Recent Activity</h2>
+          <h2 className="display text-lg font-semibold">Recent Activity</h2>
         </div>
         {items.length > 0 && (
           <button onClick={onViewAll} className="min-h-11 px-1 text-sm font-semibold" style={{ color: 'var(--accent)' }}>
